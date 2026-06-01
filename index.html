@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="My Workouts">
+<meta name="theme-color" content="#2a1a1f">
+<title>My Workout Plan</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fdf6f0;
+    --surface: #fff9f5;
+    --card: #ffffff;
+    --border: #ead9d0;
+    --rose: #c47a85;
+    --mauve: #9b6b7a;
+    --champagne: #d4a574;
+    --blush: #f2d5d0;
+    --sage: #8aab8a;
+    --text: #2a1a1f;
+    --muted: #9a7a82;
+    --light-text: #c4a8b0;
+    --safe-top: env(safe-area-inset-top);
+    --safe-bottom: env(safe-area-inset-bottom);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { height:100%; overflow:hidden; background:var(--bg); }
+  body { font-family:'Jost', sans-serif; color:var(--text); display:flex; flex-direction:column; }
+
+  /* HEADER */
+  .top-bar {
+    background: linear-gradient(135deg, #2a1a1f 0%, #3d2530 100%);
+    padding: calc(var(--safe-top) + 16px) 22px 16px;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-shrink: 0;
+    position: relative; overflow: hidden;
+  }
+  .top-bar::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 90% 50%, rgba(196,122,133,0.25) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .top-bar::after {
+    content: '✦';
+    position: absolute; right: 22px; top: 50%; transform: translateY(-50%);
+    font-size: 60px; color: rgba(196,122,133,0.08); pointer-events: none;
+  }
+  .top-bar-left h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 28px; font-weight: 600; color: #fdf6f0;
+    letter-spacing: 0.5px; line-height: 1;
+  }
+  .top-bar-left h1 em { color: #e8b4bc; font-style: italic; }
+  .top-bar-left p { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: rgba(232,180,188,0.6); margin-top: 4px; font-weight: 400; }
+  .goal-pill {
+    background: rgba(196,122,133,0.2); border: 1px solid rgba(196,122,133,0.4);
+    color: #e8b4bc; font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+    padding: 5px 12px; border-radius: 20px; font-weight: 500; white-space: nowrap;
+    position: relative; z-index: 1;
+  }
+
+  /* TABS */
+  .tabs {
+    display: flex; background: var(--surface); border-bottom: 1px solid var(--border);
+    flex-shrink: 0; overflow-x: auto; scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    flex: 1; min-width: 80px; padding: 11px 8px; text-align: center;
+    font-size: 10px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--light-text); cursor: pointer; border-bottom: 2px solid transparent;
+    transition: all 0.25s; white-space: nowrap; font-family: 'Jost', sans-serif;
+  }
+  .tab.active { color: var(--rose); border-bottom-color: var(--rose); }
+
+  /* SCROLL */
+  .scroll-area { flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; padding-bottom:calc(var(--safe-bottom) + 82px); }
+
+  /* PAGES */
+  .page { display:none; padding:18px 16px 0; }
+  .page.active { display:block; animation: softIn 0.3s ease; }
+  @keyframes softIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:none} }
+
+  /* PHASE HERO */
+  .phase-hero {
+    background: linear-gradient(135deg, #2a1a1f, #4a2535);
+    border-radius: 16px; padding: 20px; margin-bottom: 16px;
+    position: relative; overflow: hidden;
+  }
+  .phase-hero::before {
+    content: '';
+    position: absolute; top: -30px; right: -30px;
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(196,122,133,0.3) 0%, transparent 70%);
+  }
+  .phase-hero .ph-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 56px; font-weight: 700; color: rgba(196,122,133,0.25);
+    line-height: 1; position: absolute; top: 10px; right: 18px;
+  }
+  .phase-hero .ph-tag {
+    font-size: 9px; letter-spacing: 3px; text-transform: uppercase;
+    color: #e8b4bc; font-weight: 500; margin-bottom: 6px;
+  }
+  .phase-hero h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 26px; font-weight: 600; color: #fdf6f0; margin-bottom: 6px; line-height: 1.1;
+  }
+  .phase-hero p { font-size: 12px; color: rgba(253,246,240,0.55); line-height: 1.5; max-width: 240px; }
+  .phase-hero .weeks-badge {
+    display: inline-block; margin-top: 10px;
+    background: rgba(196,122,133,0.2); border: 1px solid rgba(196,122,133,0.35);
+    color: #e8b4bc; font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase;
+    padding: 4px 10px; border-radius: 12px; font-weight: 500;
+  }
+
+  /* WEEK STRIP */
+  .week-strip { display:grid; grid-template-columns:repeat(7,1fr); gap:5px; margin-bottom:16px; }
+  .wday {
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+    padding: 8px 3px; text-align: center;
+  }
+  .wday .wd-name { font-size: 8px; font-weight: 600; letter-spacing: 1px; color: var(--light-text); text-transform: uppercase; margin-bottom: 4px; }
+  .wday .wd-type { font-size: 9.5px; font-weight: 500; line-height: 1.2; color: var(--text); }
+  .wday.lift { border-top: 2.5px solid var(--rose); }
+  .wday.cardio { border-top: 2.5px solid var(--champagne); }
+  .wday.rest { border-top: 2.5px solid var(--border); opacity: 0.5; }
+  .wday.active-day { border-top: 2.5px solid var(--sage); }
+
+  /* WORKOUT BLOCKS */
+  .workout-block {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    margin-bottom: 10px; overflow: hidden;
+    box-shadow: 0 2px 12px rgba(42,26,31,0.06);
+  }
+  .wb-header {
+    padding: 14px 16px; display:flex; align-items:center; justify-content:space-between;
+    cursor:pointer; user-select:none;
+  }
+  .wb-header-left h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px; font-weight: 600; color: var(--text); line-height: 1.1;
+  }
+  .wb-header-left .wb-sub { font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin-top: 2px; font-weight: 500; }
+  .wb-right { display:flex; align-items:center; gap:8px; }
+  .wb-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .wb-dot.push { background: var(--rose); }
+  .wb-dot.pull { background: var(--champagne); }
+  .wb-dot.legs { background: var(--sage); }
+  .wb-dot.full { background: var(--mauve); }
+  .wb-dot.hiit { background: #c4856a; }
+  .chevron { font-size: 10px; color: var(--light-text); transition: transform 0.25s; }
+  .workout-block.open .chevron { transform: rotate(180deg); }
+  .wb-body { display:none; border-top: 1px solid var(--blush); }
+  .workout-block.open .wb-body { display:block; }
+
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th {
+    font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--light-text);
+    padding: 9px 14px; text-align: left; background: #fdf0ec; border-bottom: 1px solid var(--blush);
+    font-weight: 600;
+  }
+  td { padding: 10px 14px; border-bottom: 1px solid rgba(234,217,208,0.5); vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  td:first-child { font-weight: 500; color: var(--text); font-size: 13px; }
+  td:nth-child(2) { color: var(--rose); font-weight: 600; white-space: nowrap; font-size: 12px; }
+  td:nth-child(3) { color: var(--muted); font-size: 11px; font-style: italic; }
+
+  /* TIPS PAGE */
+  .tip-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 16px; margin-bottom: 10px; display:flex; gap:12px;
+    box-shadow: 0 2px 12px rgba(42,26,31,0.05);
+  }
+  .tip-icon { font-size: 20px; flex-shrink:0; }
+  .tip-card h4 { font-size: 14px; font-weight: 600; margin-bottom: 4px; color: var(--text); }
+  .tip-card p { font-size: 12.5px; color: var(--muted); line-height: 1.55; }
+
+  /* COUNTDOWN */
+  .countdown-hero {
+    background: linear-gradient(135deg, #2a1a1f, #4a2535);
+    border-radius: 16px; padding: 28px 20px; text-align: center; margin-bottom: 14px;
+    position: relative; overflow: hidden;
+  }
+  .countdown-hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 50% 0%, rgba(196,122,133,0.3) 0%, transparent 60%);
+  }
+  .countdown-sub { font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: rgba(232,180,188,0.7); margin-bottom: 8px; position: relative; }
+  .countdown-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 80px; font-weight: 700; color: #fdf6f0; line-height: 1;
+    position: relative;
+  }
+  .countdown-label { font-size: 12px; color: rgba(232,180,188,0.7); margin-top: 6px; letter-spacing: 1.5px; text-transform: uppercase; position: relative; }
+
+  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .stat-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 14px; text-align: center;
+    box-shadow: 0 2px 8px rgba(42,26,31,0.05);
+  }
+  .stat-val {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 26px; font-weight: 700; color: var(--rose);
+  }
+  .stat-label { font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--light-text); margin-top: 4px; font-weight: 500; }
+
+  .prog-block { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 10px; }
+  .prog-block h3 { font-family: 'Cormorant Garamond', serif; font-size: 18px; font-weight: 600; margin-bottom: 14px; }
+  .prog-row { margin-bottom: 12px; }
+  .prog-row-label { display:flex; justify-content:space-between; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+  .prog-bar { height: 5px; background: var(--blush); border-radius: 3px; overflow: hidden; }
+  .prog-fill { height: 100%; border-radius: 3px; }
+  .prog-fill.rose { background: var(--rose); }
+  .prog-fill.champagne { background: var(--champagne); }
+  .prog-fill.sage { background: var(--sage); }
+
+  /* BOTTOM NAV */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: rgba(253,246,240,0.95); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    border-top: 1px solid var(--border); display: flex; padding-bottom: var(--safe-bottom); z-index: 20;
+  }
+  .bnav-item {
+    flex: 1; display: flex; flex-direction: column; align-items: center;
+    padding: 10px 4px 12px; font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase;
+    color: var(--light-text); cursor: pointer; gap: 4px; transition: color 0.2s; font-weight: 600;
+  }
+  .bnav-item.active { color: var(--rose); }
+  .bnav-icon { font-size: 18px; }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <div class="top-bar-left">
+    <h1>Strong &amp; <em>Toned</em></h1>
+    <p>Your 12-week plan</p>
+  </div>
+  <div class="goal-pill">Aug 24 ✦</div>
+</div>
+
+<div class="tabs" id="phaseTabs">
+  <div class="tab active" onclick="showPhase(1)">Phase 1</div>
+  <div class="tab" onclick="showPhase(2)">Phase 2</div>
+  <div class="tab" onclick="showPhase(3)">Phase 3</div>
+</div>
+
+<div class="scroll-area" id="mainScroll">
+
+  <!-- PHASE 1 -->
+  <div class="page active" id="phase1">
+    <div class="phase-hero">
+      <div class="ph-num">1</div>
+      <div class="ph-tag">Phase One</div>
+      <h2>Foundation<br>& Form</h2>
+      <p>Build the habit, nail your form, activate all muscle groups with intention.</p>
+      <div class="weeks-badge">Weeks 1–4 · Rest 60–90 sec</div>
+    </div>
+
+    <div class="week-strip">
+      <div class="wday lift"><div class="wd-name">Mon</div><div class="wd-type">Push</div></div>
+      <div class="wday lift"><div class="wd-name">Tue</div><div class="wd-type">Pull</div></div>
+      <div class="wday lift"><div class="wd-name">Wed</div><div class="wd-type">Legs</div></div>
+      <div class="wday rest"><div class="wd-name">Thu</div><div class="wd-type">Rest</div></div>
+      <div class="wday lift"><div class="wd-name">Fri</div><div class="wd-type">Full</div></div>
+      <div class="wday active-day"><div class="wd-name">Sat</div><div class="wd-type">Light</div></div>
+      <div class="wday rest"><div class="wd-name">Sun</div><div class="wd-type">Rest</div></div>
+    </div>
+
+    <div class="workout-block" onclick="toggleBlock(this)">
+      <div class="wb-header">
+        <div class="wb-header-left"><h3>Monday — Push Day</h3><div class="wb-sub">Chest · Shoulders · Triceps</div></div>
+        <div class="wb-right"><div class="wb-dot push"></div><span class="chevron">▼</span></div>
+      </div>
+      <div class="wb-body">
+        <table>
+          <tr><th>Exercise</th><th>Sets × Reps</th><th>Notes</th></tr>
+          <tr><td>DB Bench Press</td><td>4×10–12</td><td>Full range, lower slowly</td></tr>
+          <tr><td>Incline DB Press</td><td>3×10–12</td><td>Upper chest focus</td></tr>
+          <tr><td>DB Shoulder Press</td><td>3×10–12</td><td>Seated on bench</td></tr>
+          <tr><td>Lateral Raises</td><td>3×12–15</td><td>Lighter, very controlled</td></tr>
+          <tr><td>DB Tricep Kickbacks</td><td>3×12</td><td>Elbow pinned to side</td></tr>
+          <tr><td>Overhead Tricep Ext.</td><td>3×12</td><td>One or both hands</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="workout-block" onclick="toggleBlock(this)">
+      <div class="wb-header">
+        <div class="wb-header-left"><h3>Tuesday — Pull Day</h3><div class="wb-sub">Back · Biceps</div></div>
+        <div class="wb-right"><div class="wb-dot pull"></div><span class="chevron">▼</span></div>
+      </div>
+      <div class="wb-body">
+        <table>
+          <tr><th>Exercise</th><th>Sets × Reps</th><th>Notes</th></tr>
+          <tr><td>DB Bent-Over Row</td><td>4×10–12</td><td>Hinge at hips, flat back</td></tr>
+          <tr><td>Single-Arm DB Row</td><td>3×10 ea.</td><td>Brace on bench</td></tr>
+          <tr><td>DB Deadlift</td><td>3×10–12</td><td>Hamstrings & lower back</td></tr>
+          <tr><td>DB Bicep Curls</td><td>3×12</td><td>Full extension at bottom</td></tr>
+          <tr><td>Hammer Curls</td><td>3×12</td><td>Neutral grip</td></tr>
+          <tr><td>Rear Delt Fly</td><td>3×12–15</td><td>Slight bend in elbows</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="workout-block" onclick="toggleBlock(this)">
+      <div class="wb-header">
+        <div class="wb-header-left"><h3>Wednesday — Legs & Core</h3><div class="wb-sub">Lower Body · Core</div></div>
+        <div class="wb-right"><div class="wb-dot legs"></div><span class="chevron">▼</span></div>
+      </div>
+      <div class="wb-body">
+        <table>
+          <tr><th>Exercise</th><th>Sets × Reps</th><th>Notes</th></tr>
+          <tr><td>DB Goblet Squat</td><td>4×12</td><td>Hold DB at chest</td></tr>
+          <tr><td>DB Romanian Deadlift</td><td>3×12</td><td>Hamstring stretch at bottom</td></tr>
+          <tr><td>DB Reverse Lunges</td><td>3×10 ea.</td><td>Step back, knee hovers floor</td></tr>
+          <tr><td>DB Sumo Squat</td><td>3×12</td><td>Wide stance, inner thigh</td></tr>
+          <tr><td>Plank Hold</td><td>3×30–45s</td><td>Straight line head to heel</td></tr>
+          <tr><td>Bicycle Crunches</td><td>3×20</td><td>Slow and controlled</td></tr>
+          <tr><td>Dead Bug</td><td>3×10 ea.</td><td>Back pressed to floor</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="workout-block" onclick="toggleBlock(this)">
+      <div class="wb-header">
+        <div class="wb-header-left"><h3>Friday — Full Body</h3><div class="wb-sub">Compound Lifts</div></div>
+        <div class="wb-right"><div class="wb-dot full"></div><span class="chevron">▼</span></div>
+      </div>
+      <div class="wb-body">
+        <table>
+          <tr><th>Exercise</th><th>Sets × Reps</th><th>Notes</th></tr>
+          <tr><td>DB Bench Press</td><td>3×8–10</td><td>Push heavier than Mon</td></tr>
+          <tr><td>DB Bent-Over Row</td><td>3×8–10</td><td>Heavier than Tue</td></tr>
+          <tr><td>DB Squat</td><td>3×10</td><td>Heels shoulder-width</td></tr>
+          <tr><td>DB Romanian Deadlift</td><td>3×10</td><td>Controlled tempo</td></tr>
+          <tr><td>DB Arnold Press</td><td>3×10</td><td>Rotate through press</td></tr>
+          <tr><td>Farmer's Carry</td><td>3×30s</td><td>Heavy DBs, walk or loop</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 2 -->
+  <div class="page" id="phase2">
+    <div class="phase-hero">
+      <div class="ph-num">2</div>
+      <div class="ph-tag">Phase Two</div>
+      <h2>Strength<br>& Burn</h2>
+      <p>Heavier loads, supersets, HIIT added. Increase weight by 5–10%.</p>
+      <div class="weeks-badge">Weeks 5–8 · Rest 45–60 sec</div>
+    </div>
+    <div class="week-strip">
+      <div class="wday lift"><div class="wd-name">Mon</div><div class="wd-type">Push SS</div></div>
+      <div class="wday lift"><div class="wd-name">Tue</div><div class="wd-type">Pull SS</div></div>
+      <div class="wday cardio"><div class="wd-name">Wed</div><div class="wd-type">HIIT</div></div>
+      <div class="wday lift"><div class="wd-name">Thu</div><div class="wd-type">Legs</div></div>
+      <div class="wday lift"><div class="wd-name">Fri</div><div class="wd-type">Full</div></div>
+      <div class="wday cardio"><div class="wd-name">Sat</div><div class="wd-type">HIIT</div></div>
+      <div class="wday rest"><div class="wd-name">Sun</div><div class="wd-type">Rest</div></div>
+    </div>
+    <div class="workout-block" onclick="toggleBlock(this)">
+      <div class="wb-header">
+        <div class="wb-header-left"><h3>Monday — Push Supersets</h3><div class="wb-sub">Chest · Shoulders · Triceps</div></div>
+        <div class="wb-right"><div class="wb-dot push"></div><span class="chevron">▼</span></div>
+      </div>
+      <div class="wb-body">
+        <table>
+          <tr><th>Superset</th><th>Exercise</th><th>Sets × Reps</th></tr>
+          <tr><td>A1</td><td>Incline DB Press</td><td>4×10</td></tr>
+          <tr><td>A2</td><td>Lateral Raises</td><td>4×15</td></tr>
+          <tr><td>B1</td><td>Flat DB Press</td><td>4×10</td></tr>
+          <tr><td>B2</td><td>DB Front Raise</td><td>4×12</td></tr>
+          <tr><td>C1</td><td>DB Shoulder Press</td><td>3×10</td></tr>
+          <tr><td>C2</td><td>Overhead Tricep Ext.</td><td>3×12</td></tr>
+          <tr><td>Finish</td><td>Push-Ups to failure</td><td>2 sets</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="workout-block" onclick="toggleBlock(this)">
+      <div class="wb-header">
+        <div class="wb-header-left"><h3>Tuesday — Pull Supersets</h3><div class="wb-sub">Back · Biceps</div></div>
+        <div class="wb-right"><div class="wb-dot pull"></div><span class="chevron">▼</span></div>
+      </div>
+      <div class="wb-body">
+        <table>
+          <tr><th>Superset</th><th>Exercise</th><th>Sets × Reps</th></tr>
+          <tr><td>A1</td><td>Single-Arm DB Row</td><td>4×10 ea.</td></tr>
+          <tr><td>A2</td><td>Hammer Curls</td><td>4×12</td></tr>
+          <tr><td>B1</td><td>DB Bent-Over Row</td><td>4×10</td></tr>
+          <tr><td>B2</td><td>DB Bicep Curls</td><td>4×12</td></tr>
+          <tr><td>C1</td><td>DB Deadlift</td><td>3×10</td></tr>
+          <tr><td>C2</td><td>Rear Delt Fly</td><td>3×15</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="workout-block" onclick="toggleBlock(this)">
+      <div class="wb-header">
+        <div class="wb-header-left"><h3>Wed & Sat — HIIT</h3><div class="wb-sub">20 min · Fat Burn</div></div>
+        <div class="wb-right"><div class="wb-dot hiit"></div><span class="chevron">▼</span></div>
+      </div>
+      <div class="wb-body">
+        <table>
+          <tr><th>Round ×4</th><th>Exercise</th><th>Work/Rest</th></tr>
+          <tr><td>1</td><td>Jump Squats</td><td>40s / 20s</td></tr>
+          <tr><td>2</td><td>Mountain Climbers</td><td>40s / 20s</td></tr>
+          <tr><td>3</td><td>DB Thrusters</td><td>40s / 20s</td></tr>
+          <tr><td>4</td><td>Burpees</td><td>40s / 20s</td></tr>
+          <tr><td>5</td><td>High Knees</td><td>40s / 20s</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="workout-block" onclick="toggleBlock(this)">
+      <div class="wb-header">
+        <div class="wb-header-left"><h3>Thursday — Legs & Glutes</h3><div class="wb-sub">Lower Body Focus</div></div>
+        <div class="wb-right"><div class="wb-dot legs"></div><span class="chevron">▼</span></div>
+      </div>
+      <div class="wb-body">
+        <table>
+          <tr><th>Exercise</th><th>Sets × Reps</th><th>Notes</th></tr>
+          <tr><td>Bulgarian Split Squat</td><td>4×10 ea.</td><td>Rear foot on bench</td></tr>
+          <tr><td>DB Romanian Deadlift</td><td>4×12</td><td>Push hips back</td></tr>
+          <tr><td>DB Hip Thrust</td><td>4×12</td><td>Upper back on bench edge</td></tr>
+          <tr><td>DB Step-Ups</td><td>3×10 ea.</td><td>Drive through heel</td></tr>
+          <tr><td>Sumo Squat Pulse</td><td>3×15</td><td>Small pulses at bottom</td></tr>
+          <tr><td>Calf Raises</td><td>3×20</td><td>Add DB for resistance</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 3 -->
+  <div class="page" id="phase3">
+    <div class="phase-hero">
+      <div class="ph-num">3</div>
+      <div class="ph-tag">Phase Three</div>
+      <h2>Definition<br>& Peak</h2>
+      <p>Trisets, drop sets, 30–45 sec rest. Maximum intensity for peak results.</p>
+      <div class="weeks-badge">Weeks 9–12 · Peak Condition</div>
+    </div>
+    <div class="week-strip">
+      <div class="wday lift"><div class="wd-name">Mon</div><div class="wd-type">Upper</div></div>
+      <div class="wday cardio"><div class="wd-name">Tue</div><div class="wd-type">HIIT</div></div>
+      <div class="wday lift"><div class="wd-name">Wed</div><div class="wd-type">Legs</div></div>
+      <div class="wday lift"><div class="wd-name">Thu</div><div class="wd-type">Push</div></div>
+      <div class="wday lift"><div class="wd-name">Fri</div><div class="wd-type">Pull</div></div>
+      <div class="wday cardio"><div class="wd-name">Sat</div><div class="wd-type">Circuit</div></div>
+      <div class="wday rest"><div class="wd-name">Sun</div><div class="wd-type">Rest</div></div>
+    </div>
+    <div class="workout-block" onclick="toggleBlock(this)">
+      <div class="wb-header">
+        <div class="wb-header-left"><h3>Monday — Upper Trisets</h3><div class="wb-sub">Full Upper · High Volume</div></div>
+        <div class="wb-right"><div class="wb-dot full"></div><span class="chevron">▼</span></div>
+      </div>
+      <div class="wb-body">
+        <table>
+          <tr><th>Triset</th><th>Exercise</th><th>Sets × Reps</th></tr>
+          <tr><td>A1</td><td>DB Bench Press</td><td>3×12</td></tr>
+          <tr><td>A2</td><td>DB Bent-Over Row</td><td>3×12</td></tr>
+          <tr><td>A3</td><td>DB Shoulder Press</td><td>3×12</td></tr>
+          <tr><td>B1</td><td>Incline DB Press</td><td>3×10</td></tr>
+          <tr><td>B2</td><td>Single-Arm Row</td><td>3×10 ea.</td></tr>
+          <tr><td>B3</td><td>Lateral Raise</td><td>3×15</td></tr>
+          <tr><td>C1</td><td>Bicep Curls</td><td>3×12</td></tr>
+          <tr><td>C2</td><td>Overhead Tricep Ext.</td><td>3×12</td></tr>
+          <tr><td>C3</td><td>Rear Delt Fly</td><td>3×15</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="workout-block" onclick="toggleBlock(this)">
+      <div class="wb-header">
+        <div class="wb-header-left"><h3>Wednesday — Legs Drop Sets</h3><div class="wb-sub">Lower Body · Peak Intensity</div></div>
+        <div class="wb-right"><div class="wb-dot legs"></div><span class="chevron">▼</span></div>
+      </div>
+      <div class="wb-body">
+        <table>
+          <tr><th>Exercise</th><th>Sets</th><th>Notes</th></tr>
+          <tr><td>Bulgarian Split Squat</td><td>4×8 + drop to 12</td><td>Drop weight 20%</td></tr>
+          <tr><td>DB Romanian Deadlift</td><td>4×10 + drop to 15</td><td>Feel hamstring stretch</td></tr>
+          <tr><td>DB Hip Thrust</td><td>4×12</td><td>Squeeze glutes at top</td></tr>
+          <tr><td>DB Step-Ups</td><td>3×12 ea.</td><td>Control descent</td></tr>
+          <tr><td>Squat to Press</td><td>3×15</td><td>Moderate weight, fast</td></tr>
+          <tr><td>Core Finisher</td><td>3 rounds</td><td>Plank 45s + 20 bicycle + 15 leg raise</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="workout-block" onclick="toggleBlock(this)">
+      <div class="wb-header">
+        <div class="wb-header-left"><h3>Saturday — Peak Circuit</h3><div class="wb-sub">30 Min · Max Effort</div></div>
+        <div class="wb-right"><div class="wb-dot hiit"></div><span class="chevron">▼</span></div>
+      </div>
+      <div class="wb-body">
+        <table>
+          <tr><th>Block</th><th>Exercise</th><th>Time</th></tr>
+          <tr><td>Warm-up</td><td>March + arm circles + hip circles</td><td>3 min</td></tr>
+          <tr><td>Block 1 ×3</td><td>DB Thrusters → Mountain Climbers → Jump Squats</td><td>45s / 15s</td></tr>
+          <tr><td>Block 2 ×3</td><td>Renegade Row → Burpee → Lateral Shuffle</td><td>45s / 15s</td></tr>
+          <tr><td>Block 3 ×3</td><td>DB Swings → High Knees → Push-Up to T</td><td>45s / 15s</td></tr>
+          <tr><td>Cool down</td><td>Stretch: hips, hamstrings, chest, shoulders</td><td>5 min</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TIPS PAGE -->
+  <div class="page" id="tipsPage">
+    <div style="padding-top:2px">
+      <div class="tip-card"><div class="tip-icon">📈</div><div><h4>Progressive Overload</h4><p>Increase weight by 5 lbs when you can hit the top of your rep range with good form for 2 sessions in a row.</p></div></div>
+      <div class="tip-card"><div class="tip-icon">😴</div><div><h4>Sleep is Your Secret Weapon</h4><p>7–8 hrs. Your body builds muscle and burns fat while you sleep — skimping stalls all results.</p></div></div>
+      <div class="tip-card"><div class="tip-icon">📸</div><div><h4>Track Progress Right</h4><p>Weekly photos + measure waist, hips, arms. The scale lies — photos and measurements don't.</p></div></div>
+      <div class="tip-card"><div class="tip-icon">🔄</div><div><h4>Miss a Day? Keep Going</h4><p>Pick up the next scheduled session. Never double up — rest is part of the plan.</p></div></div>
+      <div class="tip-card"><div class="tip-icon">🧘</div><div><h4>Stretch After Every Session</h4><p>5–10 min post-workout. Hip flexors, chest, and hamstrings especially. Prevents injury.</p></div></div>
+      <div class="tip-card"><div class="tip-icon">⚡</div><div><h4>Aim for 0.5–1 lb/Week</h4><p>Losing faster risks losing muscle — the thing that makes you look toned and defined.</p></div></div>
+      <div class="tip-card"><div class="tip-icon">💧</div><div><h4>Hydrate Daily</h4><p>80–100 oz water minimum. More on lift days. Dehydration kills performance and recovery.</p></div></div>
+    </div>
+  </div>
+
+  <!-- COUNTDOWN PAGE -->
+  <div class="page" id="countdownPage">
+    <div class="countdown-hero">
+      <div class="countdown-sub">Days Until Your Goal</div>
+      <div class="countdown-num" id="daysLeft">—</div>
+      <div class="countdown-label">August 24, 2026 ✦</div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-val">34</div><div class="stat-label">Age</div></div>
+      <div class="stat-card"><div class="stat-val">150</div><div class="stat-label">Starting lbs</div></div>
+      <div class="stat-card"><div class="stat-val">5'6"</div><div class="stat-label">Height</div></div>
+      <div class="stat-card"><div class="stat-val">4–5×</div><div class="stat-label">Days / Week</div></div>
+    </div>
+    <div class="prog-block">
+      <h3>Your 12-Week Journey</h3>
+      <div class="prog-row">
+        <div class="prog-row-label"><span>Phase 1 — Foundation</span><span>Wks 1–4</span></div>
+        <div class="prog-bar"><div class="prog-fill rose" style="width:33%"></div></div>
+      </div>
+      <div class="prog-row">
+        <div class="prog-row-label"><span>Phase 2 — Strength & Burn</span><span>Wks 5–8</span></div>
+        <div class="prog-bar"><div class="prog-fill champagne" style="width:33%"></div></div>
+      </div>
+      <div class="prog-row">
+        <div class="prog-row-label"><span>Phase 3 — Definition & Peak</span><span>Wks 9–12</span></div>
+        <div class="prog-bar"><div class="prog-fill sage" style="width:33%"></div></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <div class="bnav-item active" id="nav-workout" onclick="showPage('workout')">
+    <div class="bnav-icon">🏋️</div><span>Workout</span>
+  </div>
+  <div class="bnav-item" id="nav-tips" onclick="showPage('tips')">
+    <div class="bnav-icon">✨</div><span>Tips</span>
+  </div>
+  <div class="bnav-item" id="nav-countdown" onclick="showPage('countdown')">
+    <div class="bnav-icon">🗓️</div><span>Progress</span>
+  </div>
+</div>
+
+<script>
+  let currentPage = 'workout', currentPhase = 1;
+
+  function showPhase(n) {
+    currentPhase = n;
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('phase'+n).classList.add('active');
+    document.querySelectorAll('.tab')[n-1].classList.add('active');
+    document.getElementById('mainScroll').scrollTop = 0;
+  }
+
+  function showPage(page) {
+    currentPage = page;
+    document.querySelectorAll('.bnav-item').forEach(b => b.classList.remove('active'));
+    document.getElementById('nav-'+page).classList.add('active');
+    const tabs = document.getElementById('phaseTabs');
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    if (page === 'workout') {
+      tabs.style.display = 'flex';
+      document.getElementById('phase'+currentPhase).classList.add('active');
+    } else if (page === 'tips') {
+      tabs.style.display = 'none';
+      document.getElementById('tipsPage').classList.add('active');
+    } else if (page === 'countdown') {
+      tabs.style.display = 'none';
+      document.getElementById('countdownPage').classList.add('active');
+      updateCountdown();
+    }
+    document.getElementById('mainScroll').scrollTop = 0;
+  }
+
+  function toggleBlock(el) { el.classList.toggle('open'); }
+
+  function updateCountdown() {
+    const goal = new Date('2026-08-24');
+    const today = new Date(); today.setHours(0,0,0,0);
+    const diff = Math.ceil((goal - today) / 86400000);
+    document.getElementById('daysLeft').textContent = diff > 0 ? diff : '🎉';
+  }
+
+  updateCountdown();
+</script>
+</body>
+</html>
